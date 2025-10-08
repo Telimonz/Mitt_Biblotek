@@ -1,0 +1,49 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.15">
+  <POU Name="POU_1" Id="{567d9c18-9e9d-4d83-946a-329826be8e3e}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK Pump_Start
+VAR_INPUT
+	nValue				:	DINT;	//Värde in
+	nStartValue			:	DINT;	//Fördröjt startvärde
+	nStartTimer			:	TIME := T#500MS;	//start Tid
+	nDirectStartValue	:	DINT;	//Direkt startvärde
+	nStopValue			:	DINT;	//Stopp värde
+	nStopTimer			:	TIME := T#500MS;	//Stopp Tid
+END_VAR
+VAR_OUTPUT
+	bStart				:	BOOL;	//Startsignal
+END_VAR
+VAR
+	StartDelayTimer		:	TON;	//Start fördröjnings timer
+	StopDelayTimer		:	TON;	//Stopp fördröjnings timer
+	nTimerStart			:	BOOL;
+	nTimerOutput		:	BOOL ;
+	nTimerOutput2		:	BOOL;
+	nTimerStop			:	BOOL;
+	bStop				:	BOOL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[StartDelayTimer(IN:= nTimerStart,
+				PT:= nStartTimer, 
+				Q=> bStart,
+				ET=> 
+				);
+				
+StopDelayTimer(IN:= nTimerStop,
+				PT:= nStopTimer, 
+				Q=> nTimerOutput2,
+				ET=> 
+				);
+				
+IF nValue < nStartValue THEN
+	nTimerStart := TRUE;
+END_IF		
+
+IF nValue > nStopvalue THEN
+	bStart := FALSE;
+	nTimerStart := FALSE;
+END_IF]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>
